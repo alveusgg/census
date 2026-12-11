@@ -20,7 +20,7 @@ import type {
 } from '../capture/index.js';
 import { getVodInfoFromClip } from './clips.js';
 
-const REQUIRED_CLIP_BROADCASTER = 'AlveusSanctuary';
+const ALLOWED_CLIP_BROADCASTERS = new Set(['alveussanctuary', 'alveus']);
 
 type ClipSuccessResult = {
   result: 'success';
@@ -53,7 +53,7 @@ export const getClip = async (id: string, latencyFromCamToRecorderInSeconds: num
   const clip = await twitch.clips.getClipById(id);
 
   if (!clip || !clip.id || !clip.creationDate) return { result: 'error', type: 'clip_not_found' };
-  if (clip.broadcasterDisplayName.toLowerCase() !== REQUIRED_CLIP_BROADCASTER.toLowerCase()) {
+  if (!ALLOWED_CLIP_BROADCASTERS.has(clip.broadcasterDisplayName.toLowerCase())) {
     return { result: 'error', type: 'clip_not_right_channel' };
   }
 
